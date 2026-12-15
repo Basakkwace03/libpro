@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Pro | Fine Management</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .fine-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:15px; margin-bottom:25px; }
+        .fine-summary-card { background:white; padding:18px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+        .fine-summary-card h4 { margin-bottom:8px; color:#555; font-size:14px; }
+        .fine-summary-card p { font-size:22px; font-weight:bold; }
+        .fine-toolbar { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+        .fine-toolbar input { flex:1; min-width:220px; padding:10px; }
+        .fine-table-container { overflow-x:auto; background:white; border-radius:8px; }
+        #fineTable { width:100%; border-collapse:collapse; min-width:1250px; }
+        #fineTable th, #fineTable td { padding:12px; border-bottom:1px solid #ddd; text-align:left; vertical-align:top; }
+        #fineTable th { background:#f4f6f8; }
+        .remarks-cell { max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .empty-table-cell { text-align:center !important; padding:25px !important; }
+        .fine-page-message { display:none; padding:12px 15px; border-radius:6px; margin-bottom:20px; }
+        .fine-page-message.success { display:block; background:#e8f5e9; color:#1b5e20; border:1px solid #a5d6a7; }
+        .fine-page-message.error { display:block; background:#ffebee; color:#b71c1c; border:1px solid #ef9a9a; }
+        .fine-actions { display:flex; flex-wrap:wrap; gap:6px; }
+        .fine-actions button { white-space:nowrap; }
+        .history-list { max-height:270px; overflow-y:auto; margin-top:10px; }
+        .history-item { border-bottom:1px solid #ddd; padding:10px 0; line-height:1.5; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <aside class="sidebar">
+        <div class="brand"><h2>Library Pro</h2></div>
+        <ul class="menu">
+            <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            <li id="booksMenu" style="display:none;"><a href="books.html"><i class="fas fa-book"></i> Books</a></li>
+            <li id="borrowMenu" style="display:none;"><a href="borrow_requests.html"><i class="fas fa-hand-holding"></i> Borrow Requests</a></li>
+            <li id="returnMenu" style="display:none;"><a href="return_requests.html"><i class="fas fa-undo"></i> Return Requests</a></li>
+            <li id="reservationMenu" style="display:none;"><a href="reservations.html"><i class="fas fa-bookmark"></i> Reservations</a></li>
+            <li id="finesMenu" style="display:none;"><a class="active" href="fines.html"><i class="fas fa-money-bill-wave"></i> Fines</a></li>
+            <li id="notificationsMenu" style="display:none;"><a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a></li>
+            <li id="reportsMenu" style="display:none;"><a href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a></li>
+            <li id="usersMenu" style="display:none;"><a href="users.html"><i class="fas fa-users"></i> User Management</a></li>
+            <li id="auditMenu" style="display:none;"><a href="audit.html"><i class="fas fa-clipboard-list"></i> Audit Centre</a></li>
+            <li id="trashMenu" style="display:none;"><a href="trash.html"><i class="fas fa-trash-restore"></i> Trash/Bin</a></li>
+            <li id="settingsMenu" style="display:none;"><a href="settings.html"><i class="fas fa-cog"></i> System Settings</a></li>
+            <li><a href="#" onclick="logoutUser(); return false;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </aside>
+ 
+    <main class="main-content">
+        <header class="topbar"><h2>Fine Management</h2><div class="profile" id="fineRoleLabel">Role</div></header>
+        <div id="finePageMessage" class="fine-page-message"></div>
+ 
+        <section class="fine-summary">
+            <div class="fine-summary-card"><h4>Total Fines</h4><p id="totalFinesValue">0</p></div>
+            <div class="fine-summary-card"><h4>Unpaid</h4><p id="unpaidFinesValue">0</p></div>
+            <div class="fine-summary-card"><h4>Paid</h4><p id="paidFinesValue">0</p></div>
+            <div class="fine-summary-card"><h4>Waived</h4><p id="waivedFinesValue">0</p></div>
+            <div class="fine-summary-card"><h4>Withdrawn</h4><p id="withdrawnFinesValue">0</p></div>
+            <div class="fine-summary-card"><h4>Outstanding Amount</h4><p id="outstandingAmountValue">₦0.00</p></div>
+        </section>
+ 
+        <section class="fine-toolbar">
+            <input id="searchKeyword" type="text" placeholder="Search fine ID, member, status or remarks" oninput="searchFines()">
+            <button type="button" onclick="searchFines()"><i class="fas fa-search"></i> Search</button>
+            <button type="button" onclick="clearFineSearch()">Clear</button>
+            <button id="refreshFinesButton" type="button" onclick="loadFines()">Refresh</button>
+        </section>
+ 
+        <section class="fine-table-container">
+            <table id="fineTable">
+                <thead><tr>
+                    <th>Fine ID</th><th>Member</th><th>Borrow ID</th><th>Amount</th><th>Daily Rate</th>
+                    <th>Overdue Days</th><th>Issued Date</th><th>Paid/Withdrawn Date</th><th>Status</th><th>Remarks</th><th>Actions</th>
+                </tr></thead>
+                <tbody><tr><td colspan="11" class="empty-table-cell">Loading fines...</td></tr></tbody>
+            </table>
+        </section>
+    </main>
+</div>
+ 
+<div id="fineModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><h2 id="fineModalTitle">Fine Processing</h2><span class="close" onclick="closeFineModal()">&times;</span></div>
+        <div class="form-row"><label for="remarks">Required remark or reason</label><textarea id="remarks" rows="4" minlength="3" maxlength="255" required></textarea></div>
+        <div class="modal-buttons">
+            <button id="payFineButton" type="button" onclick="payFine()">Record Payment</button>
+            <button id="waiveFineButton" type="button" onclick="waiveFine()">Waive Fine</button>
+            <button id="withdrawFineButton" type="button" onclick="withdrawFine()">Withdraw Fine</button>
+            <button type="button" onclick="closeFineModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+ 
+<div id="historyModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><h2>Fine Action History</h2><span class="close" onclick="closeHistoryModal()">&times;</span></div>
+        <div id="fineHistoryList" class="history-list">Loading...</div>
+        <div class="modal-buttons"><button type="button" onclick="closeHistoryModal()">Close</button></div>
+    </div>
+</div>
+ 
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/fine.js"></script>
+</body>
+</html>
