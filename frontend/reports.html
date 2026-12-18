@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Pro | Custom Reports</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .report-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+        .report-field label { display:block; font-weight:600; margin-bottom:6px; }
+        .report-field input, .report-field select { width:100%; padding:10px; }
+        .column-selector { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin-top:10px; }
+        .column-option { display:flex; gap:8px; align-items:center; padding:8px; border:1px solid #ddd; border-radius:6px; }
+        .report-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+        .report-message { display:none; padding:12px; margin-bottom:15px; border-radius:6px; }
+        .report-message.error { display:block; background:#ffebee; color:#b71c1c; }
+        .report-message.success { display:block; background:#e8f5e9; color:#1b5e20; }
+        .report-meta { margin:15px 0; line-height:1.7; }
+        .report-table-wrap { overflow-x:auto; }
+        #reportOutputTable { min-width:850px; width:100%; border-collapse:collapse; }
+        #reportOutputTable th, #reportOutputTable td { padding:10px; border-bottom:1px solid #ddd; text-align:left; }
+        #reportOutputTable th { background:#f4f6f8; }
+        .group-row td { background:#e8f5e9; font-weight:700; }
+        .summary-cards { margin-bottom:22px; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <aside class="sidebar">
+        <div class="brand"><h2>Library Pro</h2></div>
+        <ul class="menu">
+            <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            <li id="booksMenu" style="display:none;"><a href="books.html"><i class="fas fa-book"></i> Books</a></li>
+            <li id="borrowMenu" style="display:none;"><a href="borrow_requests.html"><i class="fas fa-hand-holding"></i> Borrow Requests</a></li>
+            <li id="returnMenu" style="display:none;"><a href="return_requests.html"><i class="fas fa-undo"></i> Return Requests</a></li>
+            <li id="reservationMenu" style="display:none;"><a href="reservations.html"><i class="fas fa-bookmark"></i> Reservations</a></li>
+            <li id="finesMenu" style="display:none;"><a href="fines.html"><i class="fas fa-money-bill-wave"></i> Fines</a></li>
+            <li id="notificationsMenu" style="display:none;"><a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a></li>
+            <li id="reportsMenu" style="display:none;"><a class="active" href="reports.html"><i class="fas fa-chart-bar"></i> Reports</a></li>
+            <li id="usersMenu" style="display:none;"><a href="users.html"><i class="fas fa-users"></i> User Management</a></li>
+            <li id="auditMenu" style="display:none;"><a href="audit.html"><i class="fas fa-clipboard-list"></i> Audit Centre</a></li>
+            <li id="trashMenu" style="display:none;"><a href="trash.html"><i class="fas fa-trash-restore"></i> Trash/Bin</a></li>
+            <li id="settingsMenu" style="display:none;"><a href="settings.html"><i class="fas fa-cog"></i> System Settings</a></li>
+            <li><a href="#" onclick="logoutUser(); return false;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </aside>
+ 
+    <main class="main-content">
+        <header class="topbar">
+            <h2>Custom Reports and Exports</h2>
+            <div class="profile" id="reportRoleLabel">Role</div>
+        </header>
+ 
+        <div id="reportMessage" class="report-message"></div>
+ 
+        <section class="cards summary-cards">
+            <div class="card"><h3>Total Books</h3><p id="totalBooks">0</p></div>
+            <div class="card"><h3>Borrowed Books</h3><p id="borrowedBooks">0</p></div>
+            <div class="card"><h3>Outstanding Fines</h3><p id="outstandingFines">₦0.00</p></div>
+            <div class="card"><h3>Reservations</h3><p id="totalReservations">0</p></div>
+        </section>
+ 
+        <section class="table-container" style="margin-bottom:22px;">
+            <h3 style="margin-bottom:15px;">Customize Report</h3>
+            <form id="reportForm">
+                <div class="report-grid">
+                    <div class="report-field"><label for="reportType">Report type</label><select id="reportType" required></select></div>
+                    <div class="report-field"><label for="dateFrom">Start date</label><input id="dateFrom" type="date"></div>
+                    <div class="report-field"><label for="dateTo">End date</label><input id="dateTo" type="date"></div>
+                    <div class="report-field"><label for="statusFilter">Status</label><input id="statusFilter" placeholder="e.g. Unpaid, Returned"></div>
+                    <div class="report-field"><label for="memberFilter">Member ID</label><input id="memberFilter" type="number" min="1"></div>
+                    <div class="report-field"><label for="bookFilter">Book ID</label><input id="bookFilter" type="number" min="1"></div>
+                    <div class="report-field"><label for="categoryFilter">Category</label><input id="categoryFilter"></div>
+                    <div class="report-field"><label for="roleFilter">User/actor role</label><select id="roleFilter"><option value="">All roles</option><option value="MEMBER">Member</option><option value="LIBRARIAN">Librarian</option><option value="ADMIN">Administrator</option><option value="SYSTEM">System</option></select></div>
+                    <div class="report-field"><label for="searchFilter">Keyword</label><input id="searchFilter" placeholder="Search report records"></div>
+                    <div class="report-field"><label for="sortBy">Sort by</label><select id="sortBy"></select></div>
+                    <div class="report-field"><label for="sortDirection">Direction</label><select id="sortDirection"><option value="asc">Ascending</option><option value="desc">Descending</option></select></div>
+                    <div class="report-field"><label for="groupBy">Group by</label><select id="groupBy"><option value="">No grouping</option></select></div>
+                </div>
+ 
+                <h4 style="margin-top:18px;">Visible columns</h4>
+                <div id="columnSelector" class="column-selector"></div>
+ 
+                <div class="report-actions">
+                    <button type="submit"><i class="fas fa-eye"></i> Preview</button>
+                    <button type="button" onclick="downloadReport('csv')"><i class="fas fa-file-csv"></i> Download CSV</button>
+                    <button type="button" onclick="downloadReport('pdf')"><i class="fas fa-file-pdf"></i> Download PDF</button>
+                    <button type="button" onclick="downloadReport('xlsx')"><i class="fas fa-file-excel"></i> Download XLSX</button>
+                    <button type="button" onclick="resetReportForm()">Reset</button>
+                </div>
+            </form>
+        </section>
+ 
+        <section class="table-container">
+            <h3 id="reportTitle">Report Preview</h3>
+            <div id="reportMeta" class="report-meta">Configure a report and select Preview.</div>
+            <div class="report-table-wrap">
+                <table id="reportOutputTable"><thead></thead><tbody><tr><td style="text-align:center;padding:22px;">No report loaded.</td></tr></tbody></table>
+            </div>
+        </section>
+    </main>
+</div>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/report.js"></script>
+</body>
+</html>

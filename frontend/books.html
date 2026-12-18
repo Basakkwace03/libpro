@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Pro | Books</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="wrapper">
+    <aside class="sidebar" aria-label="Application navigation"></aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="page-heading">
+                <h2 id="bookPageTitle">Books</h2>
+                <small class="muted" id="bookPageSubtitle">Browse the catalogue</small>
+            </div>
+            <button id="addBookBtn" type="button" onclick="openBookModal()" hidden>
+                <i class="fas fa-plus"></i> Add Book
+            </button>
+        </header>
+
+        <section class="page-intro">
+            <h3 id="bookIntroTitle">Book Catalogue</h3>
+            <p id="bookIntroText">Book lists remain compact. Complete mandatory bibliographic information is available through View Details.</p>
+        </section>
+
+        <div class="toolbar">
+            <input type="search" id="searchKeyword" placeholder="Search title, author, ISBN, publisher, edition or category">
+            <button type="button" onclick="searchBooks()"><i class="fas fa-search"></i> Search</button>
+            <button type="button" class="btn-secondary" onclick="loadBooks()"><i class="fas fa-rotate"></i> Refresh</button>
+        </div>
+
+        <div class="table-container">
+            <table id="bookTable">
+                <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Edition</th>
+                    <th>Category</th>
+                    <th>Availability</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div id="emptyBooks" class="empty-state" hidden>
+                <i class="fas fa-book-open"></i>
+                <h3>No books found</h3>
+                <p>Adjust the search or add the first catalogue title.</p>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div id="bookModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Add Book</h2>
+            <span class="close" onclick="closeBookModal()" aria-label="Close">&times;</span>
+        </div>
+        <input type="hidden" id="book_id">
+        <div class="form-grid">
+            <div class="form-row"><label class="required" for="title">Title</label><input id="title" type="text" required></div>
+            <div class="form-row"><label class="required" for="author">Author</label><input id="author" type="text" required></div>
+            <div class="form-row"><label class="required" for="isbn">ISBN</label><input id="isbn" type="text" required></div>
+            <div class="form-row"><label class="required" for="total_copies">Total Copies</label><input id="total_copies" type="number" min="1" value="1" required></div>
+        </div>
+        <div class="modal-buttons">
+            <button type="button" class="btn-secondary" onclick="closeBookModal()">Cancel</button>
+            <button type="button" onclick="saveBook()">Save Book</button>
+        </div>
+    </div>
+</div>
+
+<div id="bookDetailsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="detailsTitle">Book Details</h2>
+            <span class="close" onclick="closeBookDetails()" aria-label="Close">&times;</span>
+        </div>
+        <div id="bookDetailsContent" class="detail-grid"></div>
+        <div class="modal-buttons">
+            <button type="button" class="btn-secondary" onclick="closeBookDetails()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/books.js"></script>
+</body>
+</html>
+

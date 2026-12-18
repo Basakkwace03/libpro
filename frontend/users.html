@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Pro | User Management</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .user-toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .user-toolbar input { flex: 1; min-width: 220px; padding: 10px; }
+        .user-table-wrap { overflow-x: auto; }
+        #userTable { min-width: 1200px; width: 100%; border-collapse: collapse; }
+        #userTable th, #userTable td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+        .status-badge { padding: 5px 9px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .status-active { background: #e8f5e9; color: #1b5e20; }
+        .status-inactive { background: #ffebee; color: #b71c1c; }
+        .auto-badge { display: inline-block; margin-top: 4px; color: #8a4b00; font-size: 12px; }
+        .page-message { display: none; padding: 12px; margin-bottom: 15px; border-radius: 6px; }
+        .page-message.success { display: block; background: #e8f5e9; color: #1b5e20; }
+        .page-message.error { display: block; background: #ffebee; color: #b71c1c; }
+        .empty-cell { text-align: center !important; padding: 25px !important; }
+        .user-actions button { margin: 2px; }
+        .history-box { margin-top: 12px; max-height: 220px; overflow-y: auto; background: #f5f5f5; padding: 10px; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <aside class="sidebar">
+        <div class="brand"><h2>Library Pro</h2></div>
+        <ul class="menu">
+            <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            <li><a class="active" href="users.html"><i class="fas fa-users"></i> User Management</a></li>
+            <li><a href="audit.html"><i class="fas fa-clipboard-list"></i> Audit Centre</a></li>
+            <li><a href="trash.html"><i class="fas fa-trash-restore"></i> Trash/Bin</a></li>
+            <li id="settingsMenu" style="display:none;"><a href="settings.html"><i class="fas fa-cog"></i> System Settings</a></li>
+            <li><a href="#" onclick="logoutUser(); return false;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </aside>
+ 
+    <main class="main-content">
+        <header class="topbar">
+            <h2>User Management</h2>
+            <div class="profile" id="userRoleLabel">Role</div>
+        </header>
+ 
+        <div id="userPageMessage" class="page-message"></div>
+ 
+        <section class="user-toolbar">
+            <input id="searchKeyword" type="text" placeholder="Search by name, email, role or status">
+            <button id="searchUsersButton" type="button"><i class="fas fa-search"></i> Search</button>
+            <button id="clearSearchButton" type="button">Clear</button>
+            <button id="refreshUsersButton" type="button"><i class="fas fa-rotate"></i> Refresh</button>
+            <button id="runInactivityButton" type="button"><i class="fas fa-user-clock"></i> Run Inactivity Check</button>
+            <button id="addUserButton" type="button"><i class="fas fa-user-plus"></i> Add User</button>
+        </section>
+ 
+        <section class="table-container user-table-wrap">
+            <table id="userTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Last Login</th>
+                        <th>Last Activity</th>
+                        <th>Status Reason</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="9" class="empty-cell">Loading users...</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+ 
+<div id="userModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="userModalTitle">User Information</h2>
+            <span class="close" id="closeUserModalButton">&times;</span>
+        </div>
+        <input type="hidden" id="user_id">
+        <div class="form-row"><label for="full_name">Full Name</label><input id="full_name" type="text" maxlength="100" required></div>
+        <div class="form-row"><label for="email">Email</label><input id="email" type="email" maxlength="100" required></div>
+        <div class="form-row">
+            <label for="password">Password</label>
+            <input id="password" type="password" minlength="8" maxlength="64">
+            <small id="passwordHelp">A password is required for a new account.</small>
+        </div>
+        <div class="form-row"><label for="role">Role</label><select id="role"></select></div>
+        <div id="statusHistory" class="history-box" style="display:none;"></div>
+        <div class="modal-buttons">
+            <button id="saveUserButton" type="button">Save</button>
+            <button id="cancelUserButton" type="button">Cancel</button>
+        </div>
+    </div>
+</div>
+ 
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/users.js"></script>
+</body>
+</html>

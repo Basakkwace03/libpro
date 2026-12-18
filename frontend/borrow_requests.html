@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Library Pro | Borrow Requests</title>
+
+    <link rel="stylesheet"
+          href="css/dashboard.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <!-- ===========================
+         Sidebar
+    ============================ -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <h2>Library Pro</h2>
+
+        </div>
+
+        <ul class="menu">
+
+            <li>
+                <a href="dashboard.html">
+                    <i class="fas fa-chart-line"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            <li>
+                <a href="books.html">
+                    <i class="fas fa-book"></i>
+                    Books
+                </a>
+            </li>
+
+            <li>
+                <a class="active"
+                   href="borrow_requests.html">
+                    <i class="fas fa-hand-holding"></i>
+                    Borrow Requests
+                </a>
+            </li>
+
+            <li>
+                <a href="return_requests.html">
+                    <i class="fas fa-undo"></i>
+                    Return Requests
+                </a>
+            </li>
+
+            <li>
+                <a href="reservations.html">
+                    <i class="fas fa-bookmark"></i>
+                    Reservations
+                </a>
+            </li>
+
+            <li>
+                <a href="fines.html">
+                    <i class="fas fa-money-bill-wave"></i>
+                    Fine Management
+                </a>
+            </li>
+
+            <li>
+                <a href="notifications.html">
+                    <i class="fas fa-bell"></i>
+                    Notifications
+                </a>
+            </li>
+
+            <li>
+                <a href="reports.html">
+                    <i class="fas fa-chart-bar"></i>
+                    Reports
+                </a>
+            </li>
+
+            <li id="usersMenu"
+                style="display:none;">
+                <a href="users.html">
+                    <i class="fas fa-users"></i>
+                    User Management
+                </a>
+            </li>
+
+            <li>
+                <a href="#"
+                   onclick="logoutUser()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- ===========================
+         Main Content
+    ============================ -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <h2>Borrow Requests</h2>
+
+            <button onclick="initializeBorrowRequestsPage()">
+                <i class="fas fa-sync-alt"></i>
+                Refresh
+            </button>
+
+        </header>
+
+        <!-- ===========================
+             No Access Panel
+        ============================ -->
+
+        <div id="noAccessPanel"
+             class="table-container"
+             style="display:none;">
+
+            <h3>Access Not Allowed</h3>
+
+            <p>
+                This page is only for members and librarians.
+            </p>
+
+        </div>
+
+        <!-- ===========================
+             Member Borrow Request Form
+        ============================ -->
+
+        <div id="memberBorrowPanel"
+             class="table-container"
+             style="display:none;">
+
+            <h3>Submit Borrow Request</h3>
+
+            <p style="margin-top:10px;margin-bottom:20px;">
+                Enter the Book ID of the book you want to borrow.
+            </p>
+
+            <div class="form-row">
+
+                <label>Book ID</label>
+
+                <input type="number"
+                       id="borrowBookId"
+                       min="1"
+                       placeholder="Enter Book ID">
+
+            </div>
+
+            <button onclick="submitBorrowRequestFromForm()">
+                Submit Request
+            </button>
+
+        </div>
+
+        <!-- ===========================
+             Librarian Requests Table
+        ============================ -->
+
+        <div id="librarianBorrowPanel"
+             style="display:none;">
+
+            <div class="toolbar">
+
+                <button onclick="loadBorrowRequests()">
+                    <i class="fas fa-sync-alt"></i>
+                    Load Requests
+                </button>
+
+            </div>
+
+            <div class="table-container">
+
+                <table id="borrowRequestTable">
+
+                    <thead>
+
+                    <tr>
+
+                        <th>Request ID</th>
+
+                        <th>Member ID</th>
+
+                        <th>Book ID</th>
+
+                        <th>Request Date</th>
+
+                        <th>Approved By</th>
+
+                        <th>Approved Date</th>
+
+                        <th>Status</th>
+
+                        <th>Remarks</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    <!-- JavaScript loads borrow requests here -->
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div id="emptyBorrowRequests"
+                 style="display:none;text-align:center;margin-top:40px;">
+
+                <i class="fas fa-inbox"
+                   style="font-size:60px;color:#999;"></i>
+
+                <h3>No Borrow Requests Found</h3>
+
+                <p>
+                    Borrow requests submitted by members will appear here.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- ===========================
+             Review Modal
+        ============================ -->
+
+        <div id="reviewModal"
+             class="modal"
+             style="display:none;">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h2 id="reviewModalTitle">
+                        Review Borrow Request
+                    </h2>
+
+                    <span class="close"
+                          onclick="closeReviewModal()">
+                        &times;
+                    </span>
+
+                </div>
+
+                <input type="hidden"
+                       id="review_request_id">
+
+                <input type="hidden"
+                       id="review_approved">
+
+                <p style="margin-bottom:15px;">
+
+                    You are about to
+
+                    <strong id="reviewDecisionText"></strong>
+
+                    this borrow request.
+
+                </p>
+
+                <div class="form-row">
+
+                    <label>Remarks</label>
+
+                    <textarea id="review_remarks"
+                              rows="4"
+                              placeholder="Optional remarks"></textarea>
+
+                </div>
+
+                <div class="modal-buttons">
+
+                    <button onclick="saveReviewDecision()">
+                        Save Decision
+                    </button>
+
+                    <button onclick="closeReviewModal()">
+                        Cancel
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- ===========================
+     JavaScript
+============================ -->
+
+<script src="js/api.js"></script>
+
+<script src="js/auth.js"></script>
+
+<script src="js/borrow.js"></script>
+
+</body>
+
+</html>
